@@ -161,3 +161,29 @@ console.log(neighbors.length, neighbors);
 ```
 
 For names in Brazilian Portuguese, pass `{ locale: "pt-BR" }` to each `getCountry` call and sort with `a.localeCompare(b, "pt-BR")` instead.
+
+
+## A country's time zones and local times
+
+List every time zone in a country and show the current local time in each one. Sort the zones first, because `timeZones` follows the IANA `zone.tab` file order, which is not an order of importance or size.
+
+```js
+import { getCountry } from "@getpanorama/data/global/countries";
+
+const country = getCountry("US");
+if (!country) throw new Error("Unknown country code");
+
+if (country.timeZones.length === 0) {
+  console.log(`${country.name} has no time zones listed.`);
+} else {
+  for (const timeZone of [...country.timeZones].sort()) {
+    const time = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeStyle: "short",
+    }).format(new Date());
+    console.log(`${timeZone}: ${time}`);
+  }
+}
+```
+
+Some territories have no time zones listed, so keep the empty case. A zone name such as `America/New_York` stays the same all year, while the local time `Intl.DateTimeFormat` prints for it follows daylight saving time.
